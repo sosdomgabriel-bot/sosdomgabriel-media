@@ -3,12 +3,7 @@
   "format": "story",
   "category": "ALERTA DE TRÂNSITO",
   "headline": "Trânsito pesado na Dom Gabriel",
-  "body": [
-    "Motorista relata congestionamento",
-    "na SP-300 nesta tarde.",
-    "Trecho e sentido não informados.",
-    "Confira seu trajeto antes de sair."
-  ],
+  "body": "Motorista relata congestionamento\nna SP-300 nesta tarde.\nTrecho e sentido não informados.\nConfira seu trajeto antes de sair.",
   "date": "02/12/2026 • fim da tarde",
   "location": "SP-300 | Jundiaí e região",
   "source": "Relato de motorista ao SOS Dom Gabriel"
