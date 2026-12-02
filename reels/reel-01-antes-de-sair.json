@@ -4,23 +4,28 @@
   "scenes": [
     {
       "title": "Vai pegar a Dom Gabriel?",
-      "body": "Antes de sair, faça três checagens rápidas."
+      "body": "Antes de sair, faça três checagens rápidas.",
+      "narration": "Vai pegar a Dom Gabriel? Faça três checagens antes de sair."
     },
     {
       "title": "1. Confira seu trajeto",
-      "body": "Veja os alertas da rodovia e o tempo estimado de viagem."
+      "body": "Veja os alertas da rodovia e o tempo estimado de viagem.",
+      "narration": "Confira os alertas da rodovia e o tempo de viagem."
     },
     {
       "title": "2. Planeje sua saída",
-      "body": "Se houver lentidão ou bloqueios, reserve mais tempo e avalie rotas seguras."
+      "body": "Se houver lentidão ou bloqueios, reserve mais tempo e avalie rotas seguras.",
+      "narration": "Reserve mais tempo se houver lentidão ou bloqueios."
     },
     {
       "title": "3. Dirija com atenção",
-      "body": "Não use o celular ao volante. Consulte as atualizações antes de dirigir."
+      "body": "Não use o celular ao volante. Consulte as atualizações antes de dirigir.",
+      "narration": "Não use o celular ao volante. Dirija com atenção."
     },
     {
       "title": "Trânsito é informação.",
-      "body": "Siga @sosdomgabriel e compartilhe com quem usa a SP-300."
+      "body": "Siga @sosdomgabriel e compartilhe com quem usa a SP-300.",
+      "narration": "Siga o SOS Dom Gabriel e compartilhe com os amigos."
     }
   ]
 }
