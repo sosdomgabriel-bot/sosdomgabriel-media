@@ -4,23 +4,28 @@
   "scenes": [
     {
       "title": "Quanto tempo você perde?",
-      "body": "O trânsito pode afetar sua rotina. Veja uma simulação."
+      "body": "O trânsito pode afetar sua rotina. Veja uma simulação.",
+      "narration": "Quanto tempo você perde no trânsito? Veja este exemplo."
     },
     {
       "title": "15 min na ida",
-      "body": "Imagine 15 minutos extras no caminho para o trabalho."
+      "body": "Imagine 15 minutos extras no caminho para o trabalho.",
+      "narration": "Imagine quinze minutos a mais na ida para o trabalho."
     },
     {
       "title": "15 min na volta",
-      "body": "Nesse exemplo, são 30 minutos extras por dia."
+      "body": "Nesse exemplo, são 30 minutos extras por dia.",
+      "narration": "E mais quinze na volta. São trinta minutos por dia."
     },
     {
       "title": "11 horas por mês",
-      "body": "30 min × 22 dias úteis. Exemplo hipotético, não medição da SP-300."
+      "body": "30 min × 22 dias úteis. Exemplo hipotético, não medição da SP-300.",
+      "narration": "Em vinte e dois dias úteis, são onze horas. É uma simulação."
     },
     {
       "title": "E na sua rotina?",
-      "body": "Siga e compartilhe com quem passa pela Dom Gabriel."
+      "body": "Siga e compartilhe com quem passa pela Dom Gabriel.",
+      "narration": "E na sua rotina? Siga e compartilhe o SOS Dom Gabriel."
     }
   ]
 }
