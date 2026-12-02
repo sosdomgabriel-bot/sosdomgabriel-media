@@ -1,5 +1,5 @@
 """Renderiza Reels próprios a partir de roteiros editoriais validados."""
-import json, re, subprocess, tempfile
+import json, re, subprocess, tempfile, wave
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -25,15 +25,32 @@ def block(draw,text,y,size,bold,fill,max_lines):
         draw.text((100,y),line,font=font,fill=fill)
         y+=int(size*1.25)
     return y
+def make_voice(text, i, td):
+    if not isinstance(text,str) or not text.strip() or len(text)>180:
+        raise ValueError("Narração ausente ou longa")
+    raw=td/f"voice-{i}.wav"
+    out=td/f"voice-pad-{i}.wav"
+    subprocess.run(["espeak","-v","pt-br+m3","-s","165","-p","45","-a","135","-w",str(raw),text],check=True)
+    with wave.open(str(raw)) as f:
+        dur=f.getnframes()/f.getframerate()
+    tempo=max(1,dur/4.65)
+    if tempo>1.25:
+        raise ValueError("Encurte a narração desta cena para preservar a inteligibilidade")
+    subprocess.run(["ffmpeg","-v","error","-y","-i",str(raw),"-af",f"atempo={tempo:.5f},highpass=f=90,lowpass=f=6500,acompressor=threshold=0.12:ratio=2,adelay=160,apad,atrim=duration=5","-ar","44100","-ac","1",str(out)],check=True)
+    return out
+
+def target_for(p):
+    return Path("media")/(p.stem+"-ptbr.mp4")
+
 def render(p):
     obj=json.loads(p.read_text(encoding="utf-8"))
     ident=obj["id"]
     if not re.fullmatch(r"[a-z0-9-]{1,80}",ident) or p.stem!=ident: raise ValueError("ID inválido")
     scenes=obj["scenes"]
     if len(scenes)!=5: raise ValueError("Esperadas 5 cenas")
-    out=Path("media")/(ident+".mp4"); out.parent.mkdir(exist_ok=True)
+    out=target_for(p); out.parent.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
-        td=Path(td); clips=[]
+        td=Path(td); clips=[]; voices=[]
         for i,s in enumerate(scenes):
             im=Image.new("RGB",(W,H),NAVY); d=ImageDraw.Draw(im)
             d.rectangle((0,0,W,25),fill=GOLD)
@@ -50,17 +67,23 @@ def render(p):
             d.text((100,1644),"Jundiaí • Itupeva • Cabreúva",font=ImageFont.truetype(FONT,35),fill=WHITE)
             png=td/f"{i}.png"; im.save(png)
             clip=td/f"{i}.mp4"
-            subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-loop","1","-i",str(png),"-t","5","-r","30","-vf","fade=t=in:st=0:d=0.18,fade=t=out:st=4.8:d=0.2","-c:v","libx264","-threads","2","-preset","fast","-crf","25","-pix_fmt","yuv420p",str(clip)],check=True)
+            voices.append(make_voice(s["narration"], i, td))
+            subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-loop","1","-i",str(png),"-t","5","-r","30","-vf","scale=1620:2880,zoompan=z='1+0.025*on/149':x='iw/2-iw/zoom/2':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30,fade=t=in:st=0:d=0.18,fade=t=out:st=4.8:d=0.2","-c:v","libx264","-threads","2","-preset","fast","-crf","25","-pix_fmt","yuv420p",str(clip)],check=True)
             clips.append(clip)
         manifest=td/"clips.txt"; manifest.write_text("".join("file '"+str(c)+"'\n" for c in clips))
-        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(manifest),"-f","lavfi","-i","anullsrc=r=44100:cl=stereo","-c:v","copy","-c:a","aac","-b:a","64k","-shortest","-movflags","+faststart",str(out)],check=True)
+        audio_manifest=td/"voices.txt"
+        audio_manifest.write_text("".join("file '"+str(c)+"'\n" for c in voices))
+        subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-f","concat","-safe","0","-i",str(manifest),"-f","concat","-safe","0","-i",str(audio_manifest),"-map","0:v","-map","1:a","-c:v","copy","-c:a","aac","-b:a","128k","-af","apad","-t","25","-movflags","+faststart",str(out)],check=True)
     meta=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-show_format","-of","json",str(out)]))
     v=next(s for s in meta["streams"] if s["codec_type"]=="video")
     assert (v["width"],v["height"],v["codec_name"])==(1080,1920,"h264")
     assert 24.5<=float(meta["format"]["duration"])<=25.5
     assert out.stat().st_size<20_000_000
-    print(json.dumps({"file":str(out),"bytes":out.stat().st_size,"duration":meta["format"]["duration"],"width":v["width"],"height":v["height"],"codec":v["codec_name"],"fps":v["avg_frame_rate"]}))
+    a=next(s for s in meta["streams"] if s["codec_type"]=="audio")
+    assert a["codec_name"]=="aac"
+    assert float(a.get("duration","0"))>=24.5
+    print(json.dumps({"file":str(out),"bytes":out.stat().st_size,"duration":meta["format"]["duration"],"width":v["width"],"height":v["height"],"codec":v["codec_name"],"fps":v["avg_frame_rate"],"audio":a["codec_name"],"narration":"pt-BR espeak"}))
 if __name__=="__main__":
     for p in sorted(Path("reels").glob("*.json")):
-        out=Path("media")/(p.stem+".mp4")
+        out=target_for(p)
         if not out.exists(): render(p)
