@@ -1,0 +1,38 @@
+name: Render Reels
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'reels/*.json'
+      - 'render_reel.py'
+      - '.github/workflows/reels.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: render-reels
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          python -m pip install Pillow==11.3.0
+          command -v ffmpeg
+          command -v ffprobe
+          test -f /usr/share/fonts/truetype/dejavu/DejaVuSans.ttf
+      - run: python render_reel.py
+      - name: Publicar arquivos gerados
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add media/*.mp4
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Renderiza Reels SOS Dom Gabriel"
+          git pull --rebase origin main
+          git push origin HEAD:main
