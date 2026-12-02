@@ -1,0 +1,26 @@
+{
+  "id": "reel-02-tempo-no-transito",
+  "caption": "Quanto tempo o trânsito toma do seu dia? Exemplo hipotético: 15 minutos extras na ida e 15 na volta, durante 22 dias úteis, somam 11 horas no mês. Não é uma medição da Dom Gabriel. Qual é o impacto na sua rotina? Comente quando estiver em segurança e compartilhe com quem usa a SP-300. Siga @sosdomgabriel. #SOSDomGabriel #SP300 #Jundiai #Itupeva #Cabreuva #Mobilidade",
+  "scenes": [
+    {
+      "title": "Quanto tempo você perde?",
+      "body": "O trânsito pode afetar sua rotina. Veja uma simulação."
+    },
+    {
+      "title": "15 min na ida",
+      "body": "Imagine 15 minutos extras no caminho para o trabalho."
+    },
+    {
+      "title": "15 min na volta",
+      "body": "Nesse exemplo, são 30 minutos extras por dia."
+    },
+    {
+      "title": "11 horas por mês",
+      "body": "30 min × 22 dias úteis. Exemplo hipotético, não medição da SP-300."
+    },
+    {
+      "title": "E na sua rotina?",
+      "body": "Siga e compartilhe com quem passa pela Dom Gabriel."
+    }
+  ]
+}
