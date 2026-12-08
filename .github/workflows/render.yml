@@ -18,6 +18,8 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Instalar biblioteca de imagens
         run: python3 -m pip install Pillow==11.3.0
       - name: Gerar artes novas
@@ -37,3 +39,34 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git commit -m "Gera artes editoriais"
           git push
+      - name: Prévia visual das artes novas para inspeção editorial
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import base64, io, os, pathlib, re, subprocess
+          from PIL import Image
+          before, after = os.getenv("BEFORE"), os.getenv("AFTER")
+          names = []
+          if before and after:
+              try:
+                  names = subprocess.check_output(["git", "diff", "--name-only", before, after, "--", "editorial/"], text=True).splitlines()
+              except subprocess.CalledProcessError:
+                  pass
+          paths = [pathlib.Path("media") / (pathlib.Path(n).stem + ".png") for n in names if re.fullmatch(r"editorial/[a-z0-9-]+\.json", n)]
+          if not paths:
+              paths = sorted(pathlib.Path("media").glob("2026-12-08-obras-bandeirantes-09-11.png"))
+          for path in paths[:3]:
+              if not path.is_file():
+                  continue
+              with Image.open(path) as im:
+                  print(f"PREVIEW_BEGIN {path.name} {im.width}x{im.height}")
+                  im.thumbnail((720,1280))
+                  out = io.BytesIO()
+                  im.convert("RGB").save(out, format="JPEG", quality=85)
+              b64 = base64.b64encode(out.getvalue()).decode("ascii")
+              for i in range(0, len(b64), 4000):
+                  print("PREVIEW_DATA " + b64[i:i+4000])
+              print("PREVIEW_END " + path.name)
+          PY
